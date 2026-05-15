@@ -1,66 +1,53 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
 
-export default function Home() {
+import React from "react";
+import { NetworkGraph } from "@/components/graph/NetworkGraph";
+import { ReactFlowProvider } from "@xyflow/react";
+
+import { TopNav } from "@/components/dashboard/TopNav";
+import { Sidebar } from "@/components/dashboard/Sidebar";
+import { AWSNodeSidebar } from "@/components/workflow/AWSNodeSidebar";
+import { AIAssistant } from "@/components/workflow/AIAssistant";
+import { NodeInspector } from "@/components/workflow/NodeInspector";
+import { CodeEditorPanel } from "@/components/workflow/CodeEditorPanel";
+import { StateEnginePanel } from "@/components/workflow/StateEnginePanel";
+import { ObservabilityPanel } from "@/components/workflow/ObservabilityPanel";
+
+import { useWorkflowStore } from "@/store/workflowStore";
+import { AnimatePresence, motion } from "framer-motion";
+
+export default function DashboardPage() {
+  const { isSidebarOpen, isEditorOpen, isStateEngineOpen, isAssistantOpen, isObservabilityOpen } = useWorkflowStore();
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="relative w-screen h-screen overflow-hidden bg-[#0B0E14] flex flex-col">
+      <TopNav />
+      
+      <div className="flex-1 flex overflow-hidden pt-[73px]">
+        <Sidebar />
+        
+        {/* Main Content Area */}
+        <div className="flex-1 relative flex flex-col p-6 overflow-hidden">
+          {/* Contained Canvas */}
+          <div className="flex-1 relative bg-[#0B0E14] rounded-[3rem] border border-white/5 overflow-hidden shadow-[inset_0_0_100px_rgba(0,0,0,0.4)]">
+             <ReactFlowProvider>
+               <NetworkGraph />
+             </ReactFlowProvider>
+
+             <AnimatePresence>
+               {isAssistantOpen && <AIAssistant />}
+               
+               {isSidebarOpen && <AWSNodeSidebar />}
+
+               {isEditorOpen && <CodeEditorPanel />}
+               {isStateEngineOpen && <StateEnginePanel />}
+               {isObservabilityOpen && <ObservabilityPanel />}
+               
+               <NodeInspector key="inspector" />
+             </AnimatePresence>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
